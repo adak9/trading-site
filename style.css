@@ -1,31 +1,40 @@
 body {
-    margin: 0;
-    background: #0d1117;
-    color: white;
     font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f4f4;
+    color: #000;
+}
+
+header {
+    background: #222;
+    color: #fff;
+    padding: 12px;
+    text-align: center;
 }
 
 #toolbar {
     padding: 10px;
-    background: #161b22;
-    display: flex;
-    gap: 10px;
+    text-align: center;
+    background: #eee;
 }
 
-button {
-    padding: 6px 12px;
-    background: #21262d;
-    border: 1px solid #30363d;
-    color: white;
-    border-radius: 6px;
+#toolbar button {
+    margin: 4px;
+    padding: 8px 14px;
     cursor: pointer;
+    border: none;
+    background: #444;
+    color: white;
+    border-radius: 5px;
 }
 
-button:hover {
-    background: #30363d;
+#toolbar button:hover {
+    background: #555;
 }
 
 #chart {
-    width: 100vw;
-    height: 90vh;
+    width: 100%;
+    height: 500px;
 }
+

@@ -1,54 +1,73 @@
-// Récupère le symbole dans l'URL, ex : ?symbol=BTC-USD
-const urlParams = new URLSearchParams(window.location.search);
-const symbol = urlParams.get("symbol") || "BTC-USD";
+// Récupère symbol & interval depuis l’URL
+const params = new URLSearchParams(window.location.search);
+const symbol = (params.get("symbol") || "BTC").toUpperCase();
+let interval = params.get("interval") || "1d";
 
-const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+document.getElementById("title").innerText = `📈 Graphique ${symbol}`;
+
+// Crée le graphique
+const chart = LightweightCharts.createChart(document.getElementById("chart"), {
     layout: {
-        background: { color: '#0d1117' },
-        textColor: 'white',
+        background: { color: "#ffffff" },
+        textColor: "#000",
     },
     grid: {
-        vertLines: { color: '#1a1f24' },
-        horzLines: { color: '#1a1f24' },
+        vertLines: { color: "#eee" },
+        horzLines: { color: "#eee" },
     },
-    timeScale: {
-        borderColor: '#000',
-    }
+    rightPriceScale: { borderColor: "#ccc" },
+    timeScale: { borderColor: "#ccc" },
 });
 
 const candleSeries = chart.addCandlestickSeries();
 
-// Charge les données Yahoo Finance
-async function loadChart(interval = "1d") {
-    const ranges = {
-        "1m": "1d",
-        "5m": "5d",
-        "1h": "1mo",
-        "1d": "6mo",
-        "1w": "1y"
-    };
+// Fetch OHLC depuis Yahoo Finance
+async function fetchYahooData(sym, interval) {
+    // On mappe l’intervalle pour Yahoo
+    let range;
+    switch (interval) {
+        case "1d": range = "5d"; break;
+        case "1wk": range = "3mo"; break;
+        case "1mo": range = "6mo"; break;
+        case "3mo": range = "1y"; break;
+        case "1y": range = "2y"; break;
+        default: range = "6mo";
+    }
 
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${interval}&range=${ranges[interval]}`;
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=${interval}&range=${range}`;
 
     const response = await fetch(url);
     const json = await response.json();
+    return json.chart?.result?.[0] ?? null;
+}
 
-    const result = json.chart.result[0];
+// Met à jour le graphique
+async function updateChart() {
+    const result = await fetchYahooData(symbol, interval);
+    if (!result) {
+        alert("❌ Données introuvables pour " + symbol);
+        return;
+    }
+
     const timestamps = result.timestamp;
-    const o = result.indicators.quote[0].open;
-    const h = result.indicators.quote[0].high;
-    const l = result.indicators.quote[0].low;
-    const c = result.indicators.quote[0].close;
+    const quote = result.indicators.quote[0];
 
     const data = timestamps.map((t, i) => ({
         time: t,
-        open: o[i],
-        high: h[i],
-        low: l[i],
-        close: c[i],
+        open: quote.open[i],
+        high: quote.high[i],
+        low: quote.low[i],
+        close: quote.close[i],
     }));
 
     candleSeries.setData(data);
 }
 
-loadChart("1d");
+// Changer l’intervalle
+function changeInterval(newInterval) {
+    interval = newInterval;
+    updateChart();
+}
+
+// TOUT charger dès que possible
+updateChart();

@@ -2,21 +2,22 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Trading Charts</title>
-
-    <!-- TradingView Lightweight Charts -->
-    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
-
+    <title>Trading Charts – Interactive</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
+<header>
+    <h1 id="title">Trading Chart</h1>
+</header>
+
 <div id="toolbar">
-    <button onclick="loadChart('1m')">1m</button>
-    <button onclick="loadChart('5m')">5m</button>
-    <button onclick="loadChart('1h')">1h</button>
-    <button onclick="loadChart('1d')">1d</button>
-    <button onclick="loadChart('1w')">1w</button>
+    <button onclick="changeInterval('1d')">1D</button>
+    <button onclick="changeInterval('1wk')">1W</button>
+    <button onclick="changeInterval('1mo')">1M</button>
+    <button onclick="changeInterval('3mo')">3M</button>
+    <button onclick="changeInterval('1y')">1Y</button>
 </div>
 
 <div id="chart"></div>
