@@ -1,0 +1,31 @@
+body {
+    margin: 0;
+    background: #0d1117;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+#toolbar {
+    padding: 10px;
+    background: #161b22;
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 6px 12px;
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #30363d;
+}
+
+#chart {
+    width: 100vw;
+    height: 90vh;
+}
