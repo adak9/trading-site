@@ -2,26 +2,92 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Trading Charts – Interactive</title>
+    <title>Trading Bot Chart</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
 <header>
-    <h1 id="title">Trading Chart</h1>
+    <h1 id="title">📈 Trading Chart Interactive</h1>
 </header>
 
-<div id="toolbar">
-    <button onclick="changeInterval('1d')">1D</button>
-    <button onclick="changeInterval('1wk')">1W</button>
-    <button onclick="changeInterval('1mo')">1M</button>
-    <button onclick="changeInterval('3mo')">3M</button>
-    <button onclick="changeInterval('1y')">1Y</button>
+<div class="controls">
+    <div class="theme-controls">
+        <button onclick="setDark()">🌙 Sombre</button>
+        <button onclick="setLight()">☀️ Clair</button>
+    </div>
+
+    <div class="music-controls">
+        <button id="musicToggle">🎵 Pause musique</button>
+    </div>
 </div>
 
-<div id="chart"></div>
+<section id="chart-section">
+    <!-- ⚠️ Container correct pour TradingView -->
+    <div id="tradingview_chart" style="height: 600px; width: 100%;"></div>
+</section>
 
-<script src="chart.js"></script>
+<footer>
+    <p>Powered by TradingView • 🎵 Musique fun en fond</p>
+</footer>
+
+<iframe width="0" height="0"
+        id="ytPlayer"
+        src="https://www.youtube.com/embed/Snhn9wB-z1w?autoplay=1&loop=1&playlist=Snhn9wB-z1w&controls=0&mute=0"
+        frameborder="0"
+        allow="autoplay; encrypted-media"
+        allowfullscreen>
+</iframe>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    let symbol = (params.get("symbol") || "BTC").toUpperCase();
+    let theme = params.get("theme") || "light";
+
+    document.getElementById("title").innerText = `📈 Chart - ${symbol}`;
+
+    function loadTradingView(sym, themeMode) {
+        new TradingView.widget({
+            "autosize": true,
+            "symbol": sym,
+            "interval": "D",
+            "timezone": "Etc/UTC",
+            "theme": themeMode === "dark" ? "dark" : "light",
+            "style": "1",
+            "locale": "fr",
+            "container_id": "tradingview_chart",
+            "enable_publishing": false,
+            "allow_symbol_change": true
+        });
+    }
+
+    const tvScript = document.createElement("script");
+    tvScript.src = "https://s3.tradingview.com/tv.js";
+    tvScript.onload = () => loadTradingView(symbol, theme);
+    document.body.appendChild(tvScript);
+
+    function setDark() {
+        window.location.search = `?symbol=${symbol}&theme=dark`;
+    }
+    function setLight() {
+        window.location.search = `?symbol=${symbol}&theme=light`;
+    }
+
+    const ytPlayer = document.getElementById("ytPlayer");
+    const musicToggle = document.getElementById("musicToggle");
+    let musicPlaying = true;
+
+    musicToggle.onclick = function() {
+        if (musicPlaying) {
+            ytPlayer.src = ytPlayer.src.replace("&autoplay=1", "&autoplay=0");
+            musicToggle.innerText = "🎵 Lecture musique";
+        } else {
+            ytPlayer.src = ytPlayer.src.replace("&autoplay=0", "&autoplay=1");
+            musicToggle.innerText = "🎵 Pause musique";
+        }
+        musicPlaying = !musicPlaying;
+    }
+</script>
+
 </body>
 </html>
